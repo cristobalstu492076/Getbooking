@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GetBooking — Encuentra. Reserva. Disfruta.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0F2546;
+    --navy:#1B3A66;
+    --navy-soft:#2C4F86;
+    --gold:#C8972E;
+    --gold-soft:#E3C589;
+    --cream:#FAF7F1;
+    --paper:#FFFFFF;
+    --ink:#16213A;
+    --ink-soft:#5B6678;
+    --line:#E4DFD3;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.serif{font-family:'Playfair Display', serif;}
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ===== Header ===== */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:var(--navy-deep);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .header-inner{
+    max-width:1240px; margin:0 auto; padding:14px 28px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+  }
+  .logo-wrap{display:flex; align-items:center; gap:12px;}
+  .logo-mark{width:40px;height:40px;flex-shrink:0;}
+  .logo-text{color:#fff; font-size:22px; font-weight:600; letter-spacing:0.2px;}
+  .logo-text em{font-style:normal; color:var(--gold-soft);}
+  .logo-tag{color:rgba(255,255,255,0.55); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; margin-top:1px;}
+  nav{display:flex; gap:30px; align-items:center;}
+  nav a{color:rgba(255,255,255,0.82); font-size:14.5px; font-weight:500; transition:color .15s;}
+  nav a:hover{color:#fff;}
+  .nav-cta{
+    background:var(--gold); color:var(--navy-deep)!important; padding:9px 20px;
+    border-radius:30px; font-weight:600; font-size:14px;
+  }
+  .nav-cta:hover{background:var(--gold-soft);}
+  .menu-toggle{display:none;background:none;border:none;color:#fff;font-size:24px;}
+
+  /* ===== Hero ===== */
+  .hero{
+    position:relative;
+    background:
+      radial-gradient(ellipse at 80% 0%, rgba(200,151,46,0.18), transparent 55%),
+      linear-gradient(180deg, var(--navy-deep) 0%, var(--navy) 100%);
+    padding:78px 28px 120px;
+    overflow:hidden;
+  }
+  .hero-inner{max-width:1240px;margin:0 auto;position:relative;z-index:2;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    color:var(--gold-soft); font-size:12.5px; letter-spacing:2.5px; text-transform:uppercase;
+    font-weight:600; margin-bottom:22px;
+  }
+  .eyebrow::before{content:'';width:26px;height:1px;background:var(--gold-soft);}
+  .hero h1{
+    color:#fff; font-size:clamp(34px,5vw,58px); line-height:1.08; font-weight:600;
+    max-width:760px; margin:0 0 20px;
+  }
+  .hero h1 .it{font-style:italic; color:var(--gold-soft); font-weight:500;}
+  .hero p.lead{
+    color:rgba(255,255,255,0.68); font-size:17.5px; max-width:560px; line-height:1.6; margin:0 0 44px;
+  }
+
+  /* Flight path signature */
+  .route-line{
+    position:absolute; top:60px; right:-40px; width:560px; opacity:0.9; z-index:1; pointer-events:none;
+  }
+  @media(max-width:900px){.route-line{display:none;}}
+
+  /* ===== Search panel ===== */
+  .search-panel{
+    background:var(--paper);
+    border-radius:var(--radius);
+    box-shadow:0 24px 60px -20px rgba(15,37,70,0.45);
+    padding:22px;
+    display:grid;
+    grid-template-columns: 1.4fr 1fr 1fr auto;
+    gap:14px;
+    position:relative; z-index:3;
+  }
+  .field{display:flex;flex-direction:column;gap:6px; padding:6px 14px; border-right:1px solid var(--line);}
+  .field:last-of-type{border-right:none;}
+  .field label{font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft); font-weight:600;}
+  .field input, .field select{
+    border:none; outline:none; font-family:inherit; font-size:15px; color:var(--ink); background:transparent;
+  }
+  .field select{appearance:none; cursor:pointer;}
+  .search-btn{
+    background:var(--navy); color:#fff; border:none; border-radius:10px;
+    padding:0 30px; font-weight:600; font-size:15px; display:flex; align-items:center; gap:8px;
+    transition:background .15s;
+  }
+  .search-btn:hover{background:var(--navy-soft);}
+  @media(max-width:880px){
+    .search-panel{grid-template-columns:1fr; padding:18px;}
+    .field{border-right:none; border-bottom:1px solid var(--line); padding:10px 4px;}
+    .search-btn{padding:14px; justify-content:center; border-radius:10px;}
+  }
+
+  /* ===== Stats strip ===== */
+  .stats{
+    max-width:1240px;margin:-46px auto 0; padding:0 28px; position:relative; z-index:4;
+    display:flex; justify-content:flex-end; gap:0;
+  }
+  @media(max-width:880px){.stats{display:none;}}
+
+  /* ===== Sections ===== */
+  .section{max-width:1240px; margin:0 auto; padding:70px 28px;}
+  .section-head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:34px; gap:20px; flex-wrap:wrap;}
+  .section-head h2{font-size:32px; font-weight:600; margin:0 0 8px; color:var(--navy-deep);}
+  .section-head p{color:var(--ink-soft); font-size:15px; margin:0; max-width:480px;}
+  .results-count{font-size:14px; color:var(--ink-soft);}
+  .results-count b{color:var(--navy);}
+
+  /* Category pills */
+  .pills{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:36px;}
+  .pill{
+    border:1px solid var(--line); background:var(--paper); padding:9px 18px; border-radius:30px;
+    font-size:13.5px; font-weight:600; color:var(--ink-soft); transition:.15s;
+  }
+  .pill:hover{border-color:var(--navy-soft); color:var(--navy);}
+  .pill.active{background:var(--navy); border-color:var(--navy); color:#fff;}
+
+  /* Filters bar */
+  .filters-bar{
+    display:flex; gap:22px; align-items:center; flex-wrap:wrap; margin-bottom:30px;
+    padding:16px 20px; background:var(--paper); border:1px solid var(--line); border-radius:12px;
+  }
+  .filters-bar .fgroup{display:flex; flex-direction:column; gap:4px;}
+  .filters-bar label{font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft); font-weight:700;}
+  .filters-bar select{
+    border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-family:inherit; font-size:13.5px; color:var(--ink);
+    background:var(--cream);
+  }
+  .clear-link{font-size:13px; color:var(--navy); font-weight:600; margin-left:auto; border-bottom:1px solid var(--navy-soft); cursor:pointer;}
+
+  /* Grid + cards */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:26px;}
+  .card{
+    background:var(--paper); border-radius:var(--radius); overflow:hidden; border:1px solid var(--line);
+    transition:transform .2s, box-shadow .2s; display:flex; flex-direction:column;
+  }
+  .card:hover{transform:translateY(-5px); box-shadow:0 22px 40px -22px rgba(15,37,70,0.35);}
+  .card-img{height:178px; position:relative; overflow:hidden;}
+  .card-img img{width:100%;height:100%;object-fit:cover;}
+  .card-badge{
+    position:absolute; top:12px; left:12px; background:rgba(15,37,70,0.85); color:#fff;
+    font-size:11px; font-weight:700; letter-spacing:0.5px; padding:5px 11px; border-radius:20px;
+  }
+  .card-fav{
+    position:absolute; top:12px; right:12px; width:32px;height:32px; background:rgba(255,255,255,0.9);
+    border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px;
+  }
+  .card-body{padding:18px 18px 20px; display:flex; flex-direction:column; gap:8px; flex:1;}
+  .card-loc{font-size:12px; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:0.5px;}
+  .card-title{font-size:17px; font-weight:600; line-height:1.3; color:var(--ink); margin:0;}
+  .card-rating{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--ink-soft);}
+  .card-rating .stars{color:var(--gold);}
+  .card-foot{margin-top:auto; padding-top:10px; border-top:1px solid var(--line); display:flex; align-items:baseline; justify-content:space-between;}
+  .card-price{font-size:18px; font-weight:700; color:var(--navy-deep);}
+  .card-price span{font-size:12px; color:var(--ink-soft); font-weight:400;}
+  .card-from{font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.5px;}
+  .book-btn{
+    margin-top:14px; width:100%; background:var(--navy); color:#fff; border:none; border-radius:8px;
+    padding:11px; font-weight:600; font-size:14px; transition:background .15s;
+  }
+  .book-btn:hover{background:var(--navy-soft);}
+
+  /* ===== Modal overlay ===== */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background:rgba(15,37,70,0.55); z-index:200;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal-box{
+    background:var(--paper); border-radius:16px; max-width:460px; width:100%; max-height:88vh; overflow-y:auto;
+    box-shadow:0 30px 70px -20px rgba(0,0,0,0.4); position:relative;
+  }
+  .modal-close{
+    position:absolute; top:14px; right:14px; width:32px; height:32px; border-radius:50%; border:none;
+    background:var(--cream); font-size:16px; display:flex; align-items:center; justify-content:center; color:var(--ink-soft);
+  }
+  .modal-img{height:160px; width:100%; object-fit:cover;}
+  .modal-content{padding:22px 24px 26px;}
+  .modal-content h3{margin:0 0 4px; font-size:20px; color:var(--navy-deep);}
+  .modal-loc{font-size:13px; color:var(--ink-soft); margin-bottom:18px;}
+  .modal-field{margin-bottom:16px;}
+  .modal-field label{display:block; font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft); font-weight:700; margin-bottom:6px;}
+  .modal-field input, .modal-field select{
+    width:100%; border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-family:inherit; font-size:14.5px; color:var(--ink); background:var(--cream);
+  }
+  .qty-control{display:flex; align-items:center; gap:14px;}
+  .qty-control button{
+    width:34px;height:34px; border-radius:8px; border:1px solid var(--line); background:var(--cream); font-size:17px; color:var(--navy);
+  }
+  .qty-control span{font-size:17px; font-weight:600; min-width:18px; text-align:center;}
+  .modal-summary{
+    display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-top:1px solid var(--line); margin-top:6px;
+  }
+  .modal-summary .total{font-size:20px; font-weight:700; color:var(--navy-deep);}
+  .modal-confirm-btn{
+    width:100%; background:var(--gold); color:var(--navy-deep); border:none; border-radius:9px;
+    padding:13px; font-weight:700; font-size:15px; margin-top:8px;
+  }
+  .modal-confirm-btn:hover{background:var(--gold-soft);}
+  .modal-confirm-btn:disabled{opacity:0.5; cursor:not-allowed;}
+  .err-msg{color:#B0413E; font-size:12.5px; margin-top:-8px; margin-bottom:14px; display:none;}
+
+  /* ===== Ticket ===== */
+  .ticket{
+    background:linear-gradient(135deg, var(--navy-deep), var(--navy)); border-radius:14px; padding:26px;
+    color:#fff; position:relative; margin-bottom:18px; overflow:hidden;
+  }
+  .ticket::before, .ticket::after{
+    content:''; position:absolute; width:26px; height:26px; background:var(--paper); border-radius:50%; top:50%; transform:translateY(-50%);
+  }
+  .ticket::before{left:-13px;} .ticket::after{right:-13px;}
+  .ticket-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px;}
+  .ticket-brand{font-family:'Playfair Display'; font-size:16px; font-weight:600;}
+  .ticket-brand em{font-style:normal; color:var(--gold-soft);}
+  .ticket-code{font-size:11px; color:var(--gold-soft); letter-spacing:1px;}
+  .ticket-title{font-size:18px; font-weight:600; margin-bottom:4px;}
+  .ticket-loc{font-size:13px; color:rgba(255,255,255,0.65); margin-bottom:18px;}
+  .ticket-divider{border-top:1px dashed rgba(255,255,255,0.3); margin:16px 0;}
+  .ticket-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .ticket-grid div span{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,0.5); margin-bottom:3px;}
+  .ticket-grid div b{font-size:14.5px; font-weight:600;}
+  .ticket-qr{
+    width:64px;height:64px; background:repeating-linear-gradient(45deg, #fff 0 4px, transparent 4px 8px),
+    repeating-linear-gradient(-45deg, #fff 0 4px, transparent 4px 8px); background-blend-mode:screen;
+    border-radius:6px; margin-left:auto;
+  }
+
+  /* My bookings list */
+  .bookings-empty{text-align:center; padding:30px 10px; color:var(--ink-soft); font-size:14px;}
+
+  .empty-state{
+    text-align:center; padding:60px 20px; color:var(--ink-soft); grid-column:1/-1;
+  }
+  .empty-state .icon{font-size:40px; margin-bottom:14px;}
+
+  /* Trust strip */
+  .trust{
+    background:var(--navy-deep); padding:50px 28px;
+  }
+  .trust-inner{max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:30px;}
+  .trust-item{display:flex; align-items:center; gap:14px; color:rgba(255,255,255,0.85); flex:1; min-width:200px;}
+  .trust-item .n{font-family:'Playfair Display'; font-size:26px; color:var(--gold-soft); font-weight:600;}
+  .trust-item .l{font-size:13px; color:rgba(255,255,255,0.55); line-height:1.4;}
+
+  /* Footer */
+  footer{background:var(--navy-deep); border-top:1px solid rgba(255,255,255,0.08); padding:50px 28px 26px;}
+  .footer-inner{max-width:1240px; margin:0 auto;}
+  .footer-grid{display:grid; grid-template-columns:1.4fr repeat(3, 1fr); gap:40px; margin-bottom:36px;}
+  .footer-grid h4{color:#fff; font-size:13px; letter-spacing:1px; text-transform:uppercase; margin:0 0 16px;}
+  .footer-grid a{display:block; color:rgba(255,255,255,0.55); font-size:14px; margin-bottom:10px;}
+  .footer-grid a:hover{color:var(--gold-soft);}
+  .footer-bottom{
+    border-top:1px solid rgba(255,255,255,0.08); padding-top:22px; display:flex; justify-content:space-between;
+    flex-wrap:wrap; gap:12px; color:rgba(255,255,255,0.4); font-size:12.5px;
+  }
+  @media(max-width:760px){.footer-grid{grid-template-columns:1fr 1fr;}}
+
+  @media(max-width:880px){nav{display:none;}.menu-toggle{display:block;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-wrap">
+      <svg class="logo-mark" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="48" cy="52" r="34" stroke="#C8972E" stroke-width="3"/>
+        <ellipse cx="48" cy="52" rx="34" ry="14" stroke="#C8972E" stroke-width="2" opacity="0.6"/>
+        <line x1="14" y1="52" x2="82" y2="52" stroke="#C8972E" stroke-width="2" opacity="0.6"/>
+        <path d="M10 58 Q45 70 90 28" stroke="#FAF7F1" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <path d="M70 25 L92 22 L78 38 Z" fill="#FAF7F1"/>
+      </svg>
+      <div>
+        <div class="logo-text">Get<em>Booking</em></div>
+        <div class="logo-tag">Encuentra · Reserva · Disfruta</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#explorar">Explorar</a>
+      <a href="#destinos">Destinos</a>
+      <a href="#">Ayuda</a>
+      <a href="#" id="myBookingsLink" style="position:relative;">Mis reservas<span id="bookingsBadge" style="display:none;position:absolute;top:-9px;right:-16px;background:var(--gold);color:var(--navy-deep);font-size:10.5px;font-weight:700;border-radius:10px;padding:1px 6px;">0</span></a>
+      <a href="#" class="nav-cta">Iniciar sesión</a>
+    </nav>
+    <button class="menu-toggle">☰</button>
+  </div>
+</header>
+
+<section class="hero">
+  <svg class="route-line" viewBox="0 0 560 300" fill="none">
+    <path d="M20 240 C 160 280, 220 60, 540 40" stroke="#C8972E" stroke-width="1.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+    <circle cx="20" cy="240" r="5" fill="#E3C589"/>
+    <circle cx="280" cy="120" r="5" fill="#E3C589"/>
+    <circle cx="540" cy="40" r="6" fill="#C8972E"/>
+    <g transform="translate(500,20) rotate(-20)">
+      <path d="M0 10 L24 0 L8 16 Z" fill="#FAF7F1"/>
+    </g>
+  </svg>
+  <div class="hero-inner">
+    <div class="eyebrow">Tours &amp; actividades en todo el mundo</div>
+    <h1>Cada viaje empieza<br>con <span class="it">una buena reserva</span></h1>
+    <p class="lead">Más de 3.000 experiencias verificadas: tours guiados, entradas sin colas, excursiones y actividades únicas, reservadas en minutos.</p>
+
+    <div class="search-panel">
+      <div class="field">
+        <label>Destino</label>
+        <input type="text" id="searchInput" placeholder="¿A dónde quieres ir?">
+      </div>
+      <div class="field">
+        <label>Categoría</label>
+        <select id="categorySelect">
+          <option value="">Todas</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Fecha</label>
+        <input type="date" id="dateInput">
+      </div>
+      <button class="search-btn" id="searchBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Buscar
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="explorar">
+  <div class="section-head">
+    <div>
+      <h2>Explora experiencias</h2>
+      <p>Filtra por categoría, precio o valoración para encontrar tu próxima aventura.</p>
+    </div>
+    <div class="results-count"><b id="countNum">0</b> experiencias encontradas</div>
+  </div>
+
+  <div class="pills" id="pillsRow"></div>
+
+  <div class="filters-bar">
+    <div class="fgroup">
+      <label>Precio</label>
+      <select id="priceFilter">
+        <option value="">Cualquier precio</option>
+        <option value="0-30">Hasta 30€</option>
+        <option value="30-60">30€ – 60€</option>
+        <option value="60-100">60€ – 100€</option>
+        <option value="100-9999">Más de 100€</option>
+      </select>
+    </div>
+    <div class="fgroup">
+      <label>Valoración</label>
+      <select id="ratingFilter">
+        <option value="">Cualquiera</option>
+        <option value="4.5">4.5+</option>
+        <option value="4.8">4.8+</option>
+      </select>
+    </div>
+    <div class="fgroup">
+      <label>Duración</label>
+      <select id="durationFilter">
+        <option value="">Cualquiera</option>
+        <option value="short">Menos de 2h</option>
+        <option value="half">Media jornada</option>
+        <option value="full">Día completo</option>
+      </select>
+    </div>
+    <div class="fgroup">
+      <label>Ordenar por</label>
+      <select id="sortFilter">
+        <option value="popular">Más populares</option>
+        <option value="price-asc">Precio: menor a mayor</option>
+        <option value="price-desc">Precio: mayor a menor</option>
+        <option value="rating">Mejor valorados</option>
+      </select>
+    </div>
+    <span class="clear-link" id="clearFilters">Limpiar filtros</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</section>
+
+<div class="trust">
+  <div class="trust-inner">
+    <div class="trust-item"><div class="n">3.200+</div><div class="l">Experiencias<br>verificadas</div></div>
+    <div class="trust-item"><div class="n">98%</div><div class="l">Viajeros<br>satisfechos</div></div>
+    <div class="trust-item"><div class="n">24/7</div><div class="l">Cancelación<br>gratuita*</div></div>
+    <div class="trust-item"><div class="n">120+</div><div class="l">Países y<br>ciudades</div></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="logo-text" style="margin-bottom:10px;">Get<em>Booking</em></div>
+        <p style="color:rgba(255,255,255,0.5); font-size:13.5px; line-height:1.6; max-width:280px;">Encuentra, reserva y disfruta de las mejores experiencias del mundo, sin complicaciones.</p>
+      </div>
+      <div>
+        <h4>Explorar</h4>
+        <a href="#">Tours guiados</a>
+        <a href="#">Entradas sin colas</a>
+        <a href="#">Excursiones</a>
+        <a href="#">Actividades al aire libre</a>
+      </div>
+      <div>
+        <h4>Empresa</h4>
+        <a href="#">Sobre nosotros</a>
+        <a href="#">Trabaja con nosotros</a>
+        <a href="#">Prensa</a>
+        <a href="#">Sé un partner</a>
+      </div>
+      <div>
+        <h4>Soporte</h4>
+        <a href="#">Centro de ayuda</a>
+        <a href="#">Cancelaciones</a>
+        <a href="#">Contacto</a>
+        <a href="#">Términos y privacidad</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 GetBooking. Todos los derechos reservados.</span>
+      <span>Maqueta de demostración — datos de ejemplo</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Modal: seleccionar fecha/cantidad -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal-box">
+    <button class="modal-close" id="closeBookingModal">✕</button>
+    <img class="modal-img" id="bookingModalImg" src="" alt="">
+    <div class="modal-content">
+      <h3 id="bookingModalTitle"></h3>
+      <div class="modal-loc" id="bookingModalLoc"></div>
+
+      <div class="modal-field">
+        <label>Fecha de la experiencia</label>
+        <input type="date" id="bookingDate">
+      </div>
+      <div class="err-msg" id="dateErr">Por favor selecciona una fecha.</div>
+
+      <div class="modal-field">
+        <label>Número de entradas</label>
+        <div class="qty-control">
+          <button type="button" id="qtyMinus">−</button>
+          <span id="qtyVal">1</span>
+          <button type="button" id="qtyPlus">+</button>
+        </div>
+      </div>
+
+      <div class="modal-summary">
+        <span style="color:var(--ink-soft); font-size:14px;">Total</span>
+        <span class="total" id="bookingTotal">0€</span>
+      </div>
+      <button class="modal-confirm-btn" id="confirmBookingBtn">Confirmar reserva</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: ticket generado -->
+<div class="modal-overlay" id="ticketModal">
+  <div class="modal-box">
+    <button class="modal-close" id="closeTicketModal">✕</button>
+    <div class="modal-content" id="ticketModalContent"></div>
+  </div>
+</div>
+
+<!-- Modal: mis reservas -->
+<div class="modal-overlay" id="bookingsListModal">
+  <div class="modal-box" style="max-width:520px;">
+    <button class="modal-close" id="closeBookingsListModal">✕</button>
+    <div class="modal-content">
+      <h3 style="margin-bottom:18px;">Mis reservas</h3>
+      <div id="bookingsListContent"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOURS = [
+  {id:1, title:"Tour guiado por la Sagrada Família", city:"Barcelona", country:"España", category:"Tours guiados", price:42, rating:4.9, reviews:8214, duration:"short", durationLabel:"1h 30min", img:"https://images.unsplash.com/photo-1583779457094-ab6f9164a1ad?q=80&w=800&auto=format&fit=crop", badge:"Best seller"},
+  {id:2, title:"Coliseo, Foro Romano y Palatino sin colas", city:"Roma", country:"Italia", category:"Entradas sin colas", price:58, rating:4.8, reviews:15302, duration:"half", durationLabel:"3h", img:"https://images.unsplash.com/photo-1552832230-c0197dd311b5?q=80&w=800&auto=format&fit=crop", badge:"Top valorado"},
+  {id:3, title:"Crucero al atardecer por el Sena", city:"París", country:"Francia", category:"Cruceros", price:35, rating:4.7, reviews:6120, duration:"short", durationLabel:"1h", img:"https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=800&auto=format&fit=crop", badge:null},
+  {id:4, title:"Excursión a Petra desde Ammán", city:"Petra", country:"Jordania", category:"Excursiones", price:89, rating:4.9, reviews:2310, duration:"full", durationLabel:"Día completo", img:"https://images.unsplash.com/photo-1579606037879-3ccf0a83b1d8?q=80&w=800&auto=format&fit=crop", badge:"Imprescindible"},
+  {id:5, title:"Senderismo guiado en los Alpes suizos", city:"Interlaken", country:"Suiza", category:"Actividades al aire libre", price:65, rating:4.8, reviews:1532, duration:"full", durationLabel:"Día completo", img:"https://images.unsplash.com/photo-1530866495561-507c9faab8e9?q=80&w=800&auto=format&fit=crop", badge:null},
+  {id:6, title:"Tour nocturno por Kioto y sus templos", city:"Kioto", country:"Japón", category:"Tours guiados", price:48, rating:4.9, reviews:4109, duration:"half", durationLabel:"2h 30min", img:"https://images.unsplash.com/photo-1545569341-9eb8b30979d9?q=80&w=800&auto=format&fit=crop", badge:null},
+  {id:7, title:"Safari fotográfico en el Serengeti", city:"Serengeti", country:"Tanzania", category:"Excursiones", price:175, rating:5.0, reviews:980, duration:"full", durationLabel:"Día completo", img:"https://images.unsplash.com/photo-1516426122078-c23e76319801?q=80&w=800&auto=format&fit=crop", badge:"Premium"},
+  {id:8, title:"Entrada al Empire State Building", city:"Nueva York", country:"EE.UU.", category:"Entradas sin colas", price:44, rating:4.6, reviews:11240, duration:"short", durationLabel:"1h", img:"https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?q=80&w=800&auto=format&fit=crop", badge:null},
+  {id:9, title:"Buceo en la Gran Barrera de Coral", city:"Cairns", country:"Australia", category:"Actividades al aire libre", price:120, rating:4.9, reviews:1765, duration:"full", durationLabel:"Día completo", img:"https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=800&auto=format&fit=crop", badge:"Top valorado"},
+  {id:10, title:"Catamarán y snorkel en Santorini", city:"Santorini", country:"Grecia", category:"Cruceros", price:95, rating:4.8, reviews:3320, duration:"full", durationLabel:"5h", img:"https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?q=80&w=800&auto=format&fit=crop", badge:null},
+  {id:11, title:"Tour gastronómico por el Mercado de la Boquería", city:"Barcelona", country:"España", category:"Gastronomía", price:39, rating:4.7, reviews:2980, duration:"short", durationLabel:"2h", img:"https://images.unsplash.com/photo-1555992336-fb0d29498b13?q=80&w=800&auto=format&fit=crop", badge:null},
+  {id:12, title:"Visita guiada al Museo del Louvre", city:"París", country:"Francia", category:"Tours guiados", price:55, rating:4.8, reviews:9870, duration:"half", durationLabel:"3h", img:"https://images.unsplash.com/photo-1499856871958-5b9357976b82?q=80&w=800&auto=format&fit=crop", badge:null},
+  {id:13, title:"Globo aerostático sobre Capadocia", city:"Capadocia", country:"Turquía", category:"Actividades al aire libre", price:165, rating:5.0, reviews:4450, duration:"short", durationLabel:"1h vuelo", img:"https://images.unsplash.com/photo-1641128324972-af3212f0f6bd?q=80&w=800&auto=format&fit=crop", badge:"Premium"},
+  {id:14, title:"Ruta gastronómica nocturna en Bangkok", city:"Bangkok", country:"Tailandia", category:"Gastronomía", price:32, rating:4.7, reviews:2140, duration:"half", durationLabel:"3h", img:"https://images.unsplash.com/photo-1563492065599-3520f775eeed?q=80&w=800&auto=format&fit=crop", badge:null},
+  {id:15, title:"Excursión a Chichén Itzá desde Cancún", city:"Cancún", country:"México", category:"Excursiones", price:78, rating:4.6, reviews:5670, duration:"full", durationLabel:"Día completo", img:"https://images.unsplash.com/photo-1518638150340-f706e86654de?q=80&w=800&auto=format&fit=crop", badge:null},
+  {id:16, title:"Entrada a la Torre Eiffel con acceso a cima", city:"París", country:"Francia", category:"Entradas sin colas", price:62, rating:4.7, reviews:13420, duration:"short", durationLabel:"1h 30min", img:"https://images.unsplash.com/photo-1543349689-9a4d426bee8e?q=80&w=800&auto=format&fit=crop", badge:"Best seller"}
+];
+
+const grid = document.getElementById('grid');
+const countNum = document.getElementById('countNum');
+const searchInput = document.getElementById('searchInput');
+const priceFilter = document.getElementById('priceFilter');
+const ratingFilter = document.getElementById('ratingFilter');
+const durationFilter = document.getElementById('durationFilter');
+const sortFilter = document.getElementById('sortFilter');
+const categorySelect = document.getElementById('categorySelect');
+const pillsRow = document.getElementById('pillsRow');
+const clearFilters = document.getElementById('clearFilters');
+
+let activeCategory = "";
+
+// build category options & pills
+const categories = [...new Set(TOURS.map(t => t.category))];
+categories.forEach(cat => {
+  const opt = document.createElement('option');
+  opt.value = cat; opt.textContent = cat;
+  categorySelect.appendChild(opt);
+});
+
+function buildPills(){
+  pillsRow.innerHTML = '';
+  const allPill = document.createElement('button');
+  allPill.className = 'pill' + (activeCategory === "" ? " active" : "");
+  allPill.textContent = "Todas";
+  allPill.onclick = () => { activeCategory = ""; categorySelect.value = ""; render(); };
+  pillsRow.appendChild(allPill);
+
+  categories.forEach(cat => {
+    const p = document.createElement('button');
+    p.className = 'pill' + (activeCategory === cat ? " active" : "");
+    p.textContent = cat;
+    p.onclick = () => { activeCategory = cat; categorySelect.value = cat; render(); };
+    pillsRow.appendChild(p);
+  });
+}
+
+categorySelect.addEventListener('change', () => { activeCategory = categorySelect.value; render(); });
+
+function starString(r){
+  const full = Math.round(r);
+  return "★".repeat(full) + "☆".repeat(5-full);
+}
+
+function renderCard(t){
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.innerHTML = `
+    <div class="card-img">
+      <img src="${t.img}" alt="${t.title}" loading="lazy">
+      ${t.badge ? `<div class="card-badge">${t.badge}</div>` : ''}
+      <div class="card-fav">♡</div>
+    </div>
+    <div class="card-body">
+      <div class="card-loc">${t.city}, ${t.country}</div>
+      <h3 class="card-title">${t.title}</h3>
+      <div class="card-rating"><span class="stars">${starString(t.rating)}</span> ${t.rating.toFixed(1)} (${t.reviews.toLocaleString('es-ES')})</div>
+      <div class="card-foot">
+        <div>
+          <div class="card-from">desde</div>
+          <div class="card-price">${t.price}€ <span>/persona</span></div>
+        </div>
+        <div class="card-from">${t.durationLabel}</div>
+      </div>
+      <button class="book-btn" data-id="${t.id}">Reservar</button>
+    </div>
+  `;
+  div.querySelector('.book-btn').addEventListener('click', () => openBookingModal(t));
+  return div;
+}
+
+function render(){
+  let results = [...TOURS];
+  const q = searchInput.value.trim().toLowerCase();
+  if(q){
+    results = results.filter(t =>
+      t.title.toLowerCase().includes(q) ||
+      t.city.toLowerCase().includes(q) ||
+      t.country.toLowerCase().includes(q) ||
+      t.category.toLowerCase().includes(q)
+    );
+  }
+  if(activeCategory){
+    results = results.filter(t => t.category === activeCategory);
+  }
+  if(priceFilter.value){
+    const [min,max] = priceFilter.value.split('-').map(Number);
+    results = results.filter(t => t.price >= min && t.price <= max);
+  }
+  if(ratingFilter.value){
+    results = results.filter(t => t.rating >= parseFloat(ratingFilter.value));
+  }
+  if(durationFilter.value){
+    results = results.filter(t => t.duration === durationFilter.value);
+  }
+
+  switch(sortFilter.value){
+    case 'price-asc': results.sort((a,b)=>a.price-b.price); break;
+    case 'price-desc': results.sort((a,b)=>b.price-a.price); break;
+    case 'rating': results.sort((a,b)=>b.rating-a.rating); break;
+    default: results.sort((a,b)=>b.reviews-a.reviews);
+  }
+
+  grid.innerHTML = '';
+  countNum.textContent = results.length;
+
+  if(results.length === 0){
+    grid.innerHTML = `<div class="empty-state"><div class="icon">🧭</div><div>No encontramos experiencias con esos filtros.<br>Prueba a ajustar tu búsqueda.</div></div>`;
+    return;
+  }
+  results.forEach(t => grid.appendChild(renderCard(t)));
+  buildPills();
+}
+
+[searchInput, priceFilter, ratingFilter, durationFilter, sortFilter].forEach(el=>{
+  el.addEventListener('input', render);
+  el.addEventListener('change', render);
+});
+document.getElementById('searchBtn').addEventListener('click', render);
+clearFilters.addEventListener('click', () => {
+  searchInput.value=''; priceFilter.value=''; ratingFilter.value=''; durationFilter.value=''; sortFilter.value='popular';
+  activeCategory=''; categorySelect.value='';
+  render();
+});
+
+buildPills();
+render();
+
+/* ===================== TICKETS / RESERVAS ===================== */
+let bookings = [];
+let currentTour = null;
+let qty = 1;
+
+const bookingModal = document.getElementById('bookingModal');
+const ticketModal = document.getElementById('ticketModal');
+const bookingsListModal = document.getElementById('bookingsListModal');
+const bookingDate = document.getElementById('bookingDate');
+const qtyVal = document.getElementById('qtyVal');
+const bookingTotal = document.getElementById('bookingTotal');
+const dateErr = document.getElementById('dateErr');
+const bookingsBadge = document.getElementById('bookingsBadge');
+
+const todayStr = new Date().toISOString().split('T')[0];
+bookingDate.min = todayStr;
+
+function openBookingModal(tour){
+  currentTour = tour;
+  qty = 1;
+  qtyVal.textContent = qty;
+  bookingDate.value = '';
+  dateErr.style.display = 'none';
+  document.getElementById('bookingModalImg').src = tour.img;
+  document.getElementById('bookingModalTitle').textContent = tour.title;
+  document.getElementById('bookingModalLoc').textContent = `${tour.city}, ${tour.country} · ${tour.durationLabel}`;
+  updateTotal();
+  bookingModal.classList.add('open');
+}
+
+function updateTotal(){
+  bookingTotal.textContent = (currentTour.price * qty) + '€';
+}
+
+document.getElementById('qtyMinus').addEventListener('click', () => {
+  if(qty > 1){ qty--; qtyVal.textContent = qty; updateTotal(); }
+});
+document.getElementById('qtyPlus').addEventListener('click', () => {
+  if(qty < 10){ qty++; qtyVal.textContent = qty; updateTotal(); }
+});
+document.getElementById('closeBookingModal').addEventListener('click', () => bookingModal.classList.remove('open'));
+
+function generateCode(){
+  return 'GB-' + Math.random().toString(36).substring(2,8).toUpperCase();
+}
+
+document.getElementById('confirmBookingBtn').addEventListener('click', () => {
+  if(!bookingDate.value){
+    dateErr.style.display = 'block';
+    return;
+  }
+  dateErr.style.display = 'none';
+
+  const booking = {
+    code: generateCode(),
+    tour: currentTour,
+    date: bookingDate.value,
+    qty: qty,
+    total: currentTour.price * qty
+  };
+  bookings.push(booking);
+  updateBadge();
+  bookingModal.classList.remove('open');
+  showTicket(booking);
+});
+
+function formatDate(d){
+  const date = new Date(d + 'T00:00:00');
+  return date.toLocaleDateString('es-ES', { day:'numeric', month:'long', year:'numeric' });
+}
+
+function showTicket(b){
+  document.getElementById('ticketModalContent').innerHTML = `
+    <div class="ticket">
+      <div class="ticket-top">
+        <div class="ticket-brand">Get<em>Booking</em></div>
+        <div class="ticket-code">${b.code}</div>
+      </div>
+      <div class="ticket-title">${b.tour.title}</div>
+      <div class="ticket-loc">${b.tour.city}, ${b.tour.country}</div>
+      <div class="ticket-divider"></div>
+      <div class="ticket-grid">
+        <div><span>Fecha</span><b>${formatDate(b.date)}</b></div>
+        <div><span>Entradas</span><b>${b.qty} persona(s)</b></div>
+        <div><span>Duración</span><b>${b.tour.durationLabel}</b></div>
+        <div><span>Total pagado</span><b>${b.total}€</b></div>
+      </div>
+      <div class="ticket-divider"></div>
+      <div class="ticket-qr"></div>
+    </div>
+    <p style="text-align:center; color:var(--ink-soft); font-size:13.5px; margin:0;">
+      ✅ ¡Reserva confirmada! Muestra este ticket en la entrada.
+    </p>
+  `;
+  ticketModal.classList.add('open');
+}
+
+document.getElementById('closeTicketModal').addEventListener('click', () => ticketModal.classList.remove('open'));
+
+function updateBadge(){
+  if(bookings.length > 0){
+    bookingsBadge.style.display = 'inline-block';
+    bookingsBadge.textContent = bookings.length;
+  } else {
+    bookingsBadge.style.display = 'none';
+  }
+}
+
+function renderBookingsList(){
+  const content = document.getElementById('bookingsListContent');
+  if(bookings.length === 0){
+    content.innerHTML = `<div class="bookings-empty">🎫 Aún no tienes reservas.<br>Explora experiencias y reserva tu primer ticket.</div>`;
+    return;
+  }
+  content.innerHTML = bookings.map(b => `
+    <div class="ticket" style="margin-bottom:14px;">
+      <div class="ticket-top">
+        <div class="ticket-brand">Get<em>Booking</em></div>
+        <div class="ticket-code">${b.code}</div>
+      </div>
+      <div class="ticket-title">${b.tour.title}</div>
+      <div class="ticket-loc">${b.tour.city}, ${b.tour.country}</div>
+      <div class="ticket-divider"></div>
+      <div class="ticket-grid">
+        <div><span>Fecha</span><b>${formatDate(b.date)}</b></div>
+        <div><span>Entradas</span><b>${b.qty} persona(s)</b></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('myBookingsLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  renderBookingsList();
+  bookingsListModal.classList.add('open');
+});
+document.getElementById('closeBookingsListModal').addEventListener('click', () => bookingsListModal.classList.remove('open'));
+
+[bookingModal, ticketModal, bookingsListModal].forEach(m => {
+  m.addEventListener('click', (e) => { if(e.target === m) m.classList.remove('open'); });
+});
+</script>
+
+</body>
+</html>
