@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GetBooking - Tickets para Museos</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>GetBooking</h1>
+                <p class="tagline">ENCUENTRA · RESERVA · DISFRUTA</p>
+            </div>
+            <button class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-menu" id="navMenu">
+                <a href="#explorar">Explorar</a>
+                <a href="#sobre">Sobre nosotros</a>
+                <a href="#contacto">Contacto</a>
+                <a href="#carrito" class="carrito-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cartCount" class="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="container">
+            <h2>Entradas sin colas para los mejores museos</h2>
+            <p>Más de 500 museos verificados: acceso garantizado, experiencias inolvidables</p>
+        </div>
+    </section>
+
+    <!-- BÚSQUEDA Y FILTROS -->
+    <section class="search-section">
+        <div class="container">
+            <div class="search-box">
+                <div class="search-inputs">
+                    <div class="input-group">
+                        <label for="destino">DESTINO</label>
+                        <input type="text" id="destino" placeholder="¿A qué ciudad vas?">
+                    </div>
+                    <div class="input-group">
+                        <label for="fecha">FECHA</label>
+                        <input type="date" id="fecha">
+                    </div>
+                    <button class="btn-primary" id="btnBuscar">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                </div>
+            </div>
+
+            <div class="filters-container">
+                <div class="filters">
+                    <div class="filter-group">
+                        <h4>CATEGORÍA</h4>
+                        <select id="categoria">
+                            <option value="">Todas</option>
+                            <option value="arte">Arte</option>
+                            <option value="historia">Historia</option>
+                            <option value="ciencia">Ciencia</option>
+                            <option value="naturaleza">Naturaleza</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <h4>PRECIO</h4>
+                        <label><input type="radio" name="precio" value="" checked> Cualquier precio</label>
+                        <label><input type="radio" name="precio" value="0-30"> Hasta 30€</label>
+                        <label><input type="radio" name="precio" value="30-60"> 30€ – 60€</label>
+                        <label><input type="radio" name="precio" value="60-100"> 60€ – 100€</label>
+                        <label><input type="radio" name="precio" value="100+"> Más de 100€</label>
+                    </div>
+
+                    <div class="filter-group">
+                        <h4>VALORACIÓN</h4>
+                        <label><input type="radio" name="valoracion" value="" checked> Cualquiera</label>
+                        <label><input type="radio" name="valoracion" value="4.5"> 4.5+</label>
+                        <label><input type="radio" name="valoracion" value="4.8"> 4.8+</label>
+                    </div>
+
+                    <div class="filter-group">
+                        <h4>ORDENAR POR</h4>
+                        <select id="ordenar">
+                            <option value="popular">Más populares</option>
+                            <option value="precioAsc">Precio: menor a mayor</option>
+                            <option value="precioDesc">Precio: mayor a menor</option>
+                            <option value="valoracion">Mejor valorados</option>
+                        </select>
+                    </div>
+
+                    <button class="btn-secondary" id="btnLimpiar">Limpiar filtros</button>
+                </div>
+
+                <!-- GRID DE EXPERIENCIAS -->
+                <div class="experiences-grid" id="experiencesGrid">
+                    <p class="no-results">0 experiencias encontradas</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ESTADÍSTICAS -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>500+</h3>
+                    <p>Museos verificados</p>
+                </div>
+                <div class="stat-card">
+                    <h3>98%</h3>
+                    <p>Visitantes satisfechos</p>
+                </div>
+                <div class="stat-card">
+                    <h3>24/7</h3>
+                    <p>Cancelación gratuita*</p>
+                </div>
+                <div class="stat-card">
+                    <h3>50+</h3>
+                    <p>Países y ciudades</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CARRITO MODAL -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <span class="close" id="closeCart">&times;</span>
+            <h2>Tu Carrito</h2>
+            <div id="cartItems" class="cart-items">
+                <p class="empty-cart">Tu carrito está vacío</p>
+            </div>
+            <div class="cart-total">
+                <h3>Total: €<span id="totalPrice">0.00</span></h3>
+            </div>
+            <button class="btn-primary" id="btnCheckout">Proceder a compra</button>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>GetBooking</h4>
+                    <p>Encuentra, reserva y disfruta de las mejores experiencias del mundo.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>EXPLORAR</h4>
+                    <ul>
+                        <li><a href="#">Tours guiados</a></li>
+                        <li><a href="#">Entradas sin colas</a></li>
+                        <li><a href="#">Excursiones</a></li>
+                        <li><a href="#">Actividades al aire libre</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>EMPRESA</h4>
+                    <ul>
+                        <li><a href="#">Sobre nosotros</a></li>
+                        <li><a href="#">Trabaja con nosotros</a></li>
+                        <li><a href="#">Prensa</a></li>
+                        <li><a href="#">Sé un partner</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>SOPORTE</h4>
+                    <ul>
+                        <li><a href="#">Centro de ayuda</a></li>
+                        <li><a href="#">Cancelaciones</a></li>
+                        <li><a href="#">Contacto</a></li>
+                        <li><a href="#">Términos y privacidad</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 GetBooking. Todos los derechos reservados.</p>
+                <p>Plataforma de reserva de tickets para museos</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
